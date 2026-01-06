@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>House Price Predictor</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="container">
+    <h2>🏠 House Price Predictor</h2>
+    <p class="subtitle">Machine Learning powered price estimation</p>
+
+    <input id="area" placeholder="Area (sq ft)">
+    <input id="bedrooms" placeholder="Bedrooms">
+    <input id="bathrooms" placeholder="Bathrooms">
+    <input id="stories" placeholder="Stories">
+
+    <button onclick="predictPrice()">Predict Price</button>
+
+    <div id="result" class="result" style="display:none;"></div>
+
+    <button id="nextBtn" class="secondary-btn" style="display:none;" onclick="nextPrediction()">
+        Next Prediction
+    </button>
+</div>
+
+<script>
+function predictPrice() {
+    fetch("/predict", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({
+            area: document.getElementById("area").value,
+            bedrooms: document.getElementById("bedrooms").value,
+            bathrooms: document.getElementById("bathrooms").value,
+            stories: document.getElementById("stories").value
+        })
+    })
+    .then(res => res.json())
+    .then(data => {
+        document.getElementById("result").style.display = "block";
+        document.getElementById("result").innerText =
+            "Estimated House Price: " + data.prediction;
+
+        document.getElementById("nextBtn").style.display = "block";
+    });
+}
+
+function nextPrediction() {
+    document.getElementById("area").value = "";
+    document.getElementById("bedrooms").value = "";
+    document.getElementById("bathrooms").value = "";
+    document.getElementById("stories").value = "";
+
+    document.getElementById("result").style.display = "none";
+    document.getElementById("nextBtn").style.display = "none";
+}
+</script>
+
+</body>
+</html>
